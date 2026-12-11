@@ -2,7 +2,7 @@
 
 BriefReady helps clients and freelancers turn an initial project request into an agreed brief, then organize approved work around a clear timeline.
 
-> **Deployment note:** This README describes the latest BriefReady workflow. The GitHub Pages site only shows features included in the frontend version currently deployed. The theme selection and project timeline additions may need the latest frontend source to be published before they appear on the live site.
+> **Deployment:** The latest theme selection, project timelines, downloadable tracking keys, and standalone order progress page have been published to GitHub Pages.
 
 ## How the workflow works
 
