@@ -11,7 +11,7 @@ BriefReady helps clients and freelancers turn an initial project request into an
 3. **Watch the request send.** The submit action starts a three-second thunderstorm with a brief vibration effect. A paper envelope then follows a curved path from the submit button, followed by a paper-style **Request sent** confirmation.
 4. **Prepare the brief.** The freelancer reviews the original wording and can shape the draft into confirmed requirements, unclear points, missing decisions, deliverables, and questions for the client.
 5. **Review and approve.** The client reviews the brief, requests changes if needed, or approves it. Approval creates a project reference.
-6. **Track the approved project.** The client can open **Track your request** to see the agreed schedule, milestone statuses, and progress.
+6. **Track the approved project.** The client can open **Track your request** to see the agreed schedule, milestone statuses, and progress, or download a tracking-key text file with the project reference and app link.
 7. **Manage the timeline.** The freelancer dashboard groups approved projects by the client’s expected period and due dates. Freelancers can edit the schedule, reorganize milestone dates, add or remove milestones, and mark each milestone Planned, In progress, or Complete.
 
 ## Features
@@ -23,7 +23,7 @@ BriefReady helps clients and freelancers turn an initial project request into an
 - **Animated request delivery:** A three-second thunderstorm and vibration effect lead into a curved paper-envelope flight and the Request sent confirmation.
 - **Editable project brief:** Review confirmed requirements, unclear requirements, missing decisions, deliverables, and client questions. The original request remains visible for context.
 - **Client confirmation:** The client can request changes or approve the brief.
-- **Project reference:** Approval generates a unique reference token that can be copied and looked up.
+- **Project reference:** Approval generates a unique reference token that can be copied, looked up, or downloaded as a `.txt` tracking key with the project name and app link.
 - **Client request tracking:** Approved clients can view timeline progress and milestone details.
 - **Freelancer timeline dashboard:** View approved project timelines, progress, expected delivery, and upcoming milestones in date order.
 - **Milestone management:** Edit milestone names and dates, update status, add or remove milestones, change the expected time period, and reorganize dates.
