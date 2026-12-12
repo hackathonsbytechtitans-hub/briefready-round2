@@ -2,7 +2,7 @@
 
 BriefReady helps clients and freelancers turn an initial project request into an agreed brief, then organize approved work around a clear timeline.
 
-> **Deployment:** The latest theme selection, project timelines, downloadable tracking keys, and standalone order progress page have been published to GitHub Pages.
+> **Deployment:** The latest theme selection, project timelines, downloadable tracking keys, standalone order progress page, and product explainer page are included in the current GitHub Pages build.
 
 ## How the workflow works
 
@@ -16,7 +16,7 @@ BriefReady helps clients and freelancers turn an initial project request into an
 
 ## Features
 
-- **Branded loading intro:** A large BRIEF READY title zooms into the workspace.
+- **Branded loading intro:** A large BRIEF READY title zooms into the workspace.\n- **What BriefReady does page:** Linked from the main navigation and theme choice screen, this page explains the idea, the problem it addresses, the complete client–freelancer workflow, and the value for both sides.
 - **Light and Dark themes:** Choose a theme before entering the workspace and switch it at any time from the header.
 - **Client and Freelancer views:** Switch between demo roles in the same browser.
 - **Request time period:** Choose Under 2 weeks, 2–4 weeks, 1–2 months, Specific date, or Flexible. A delivery date is requested for Specific date.
