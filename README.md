@@ -16,12 +16,14 @@ BriefReady helps clients and freelancers turn an initial project request into an
 
 ## Features
 
-- **Branded loading intro:** A large BRIEF READY title zooms into the workspace.\n- **What BriefReady does page:** Linked from the main navigation and theme choice screen, this page explains the idea, the problem it addresses, the complete client–freelancer workflow, and the value for both sides.
+- **Branded loading intro:** A large BRIEF READY title zooms into the workspace.
+- **What BriefReady does page:** Linked from the main navigation and theme choice screen, this page explains the idea, the problem it addresses, the complete client–freelancer workflow, and the value for both sides.
 - **Light and Dark themes:** Choose a theme before entering the workspace and switch it at any time from the header.
 - **Client and Freelancer views:** Switch between demo roles in the same browser.
 - **Request time period:** Choose Under 2 weeks, 2–4 weeks, 1–2 months, Specific date, or Flexible. A delivery date is requested for Specific date.
 - **Animated request delivery:** A three-second thunderstorm and vibration effect lead into a curved paper-envelope flight and the Request sent confirmation.
-- **Editable project brief:** Review confirmed requirements, unclear requirements, missing decisions, deliverables, and client questions. The original request remains visible for context.\n- **Freelancer discovery questions:** Prompts cover delivery estimates and milestones, advance and milestone payments, final balance timing, audience, creative direction, references, assets, approvals, and feedback.
+- **Editable project brief:** Review confirmed requirements, unclear requirements, missing decisions, deliverables, and client questions. The original request remains visible for context.
+- **Freelancer discovery questions:** Prompts cover delivery estimates and milestones, advance and milestone payments, final balance timing, audience, creative direction, references, assets, approvals, and feedback.
 - **Client confirmation:** The client can request changes or approve the brief.
 - **Project reference:** Approval generates a unique reference token that can be copied, looked up, or downloaded as a `.txt` tracking key with the project name, key, and a direct link to its progress page.
 - **Client order tracking:** Approved clients can open a dedicated **Track your order** progress page in a separate window. It displays completion progress, milestone statuses and dates, expected delivery, and the tracking key.
