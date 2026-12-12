@@ -5,7 +5,7 @@ type Brief = { confirmed:string; unclear:string; missing:string; deliverables:st
 type Milestone = {id:string; title:string; dueDate:string; status:'Planned'|'In progress'|'Complete'}
 type TimelinePeriod = 'Under 2 weeks'|'2–4 weeks'|'1–2 months'|'Specific date'|'Flexible'
 type DailyTask = {id:string; title:string; plannedDate:string; estimateHours:number; status:'Planned'|'In progress'|'Complete'}
-type ActivityEvent = {id:string; at:string; actor:'Client' as const|'Freelancer'|'System'; message:string}
+type ActivityEvent = {id:string; at:string; actor:'Client'|'Freelancer'|'System'; message:string}
 type Project = {
  id:string; title:string; clientName:string; clientEmail:string; originalRequest:string;
  timelinePeriod:TimelinePeriod; targetDate:string; milestones:Milestone[];
