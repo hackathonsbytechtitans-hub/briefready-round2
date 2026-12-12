@@ -49,12 +49,12 @@ The request’s expected time period is used to create an initial milestone sche
 
 The concept covers client and freelancer workspaces, small teams, tailored clarification, evidence-linked requirements, mutual approval, deadline-aware planning, shared milestones, progress visibility, notifications, version history, PDF export, and analytics. This repository currently delivers a browser-based single-device prototype of the main request-to-approval-to-tracking flow.
 
-The live app stores projects in local storage. The generated questions and brief checks are deterministic starter rules; they are not connected to an LLM. It has no account authentication, private invitation links, backend API, hosted database, real-time cross-device sync, or server-side file storage. GitHub Pages only serves the static frontend. Do not use the demo for sensitive client data.
+The live app stores projects in local storage. Question prompts and brief checks use deterministic starter rules based on the request text. It has no account authentication, private invitation links, backend API, hosted database, real-time cross-device sync, or server-side file storage. GitHub Pages only serves the static frontend. Do not use the demo for sensitive client data.
 
 ## Suggested next phases
 
 1. Add a hosted API, database, authentication, and expiring private client invitations.
-2. Add a schema-constrained AI service with source references and human review for every generated result.
+2. Improve the clarification engine with source-linked evidence, validated outputs, and a reviewable change history.
 3. Add server-sent or WebSocket updates, notifications, and multi-user activity history.
 4. Add brief version comparison, PDF export, and project analytics.
 
@@ -92,4 +92,4 @@ You can also start a deployment manually from the repository’s **Actions** tab
 
 This MVP has no backend. Project requests, approvals, timelines, and theme preference are stored in the browser’s local storage. They are available only in that browser on that device, so the demo role switch does not synchronize data between separate clients and freelancers or across devices. GitHub Pages serves the static app and does not provide server-side storage. Do not enter sensitive or private client information in this demo.
 
-The brief extractor uses rule-based checks to draft the brief; it does not connect to an LLM.
+The brief drafter uses deterministic text checks to keep requirements and unresolved decisions visible.
