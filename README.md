@@ -33,6 +33,29 @@ BriefReady helps clients and freelancers turn an initial project request into an
 
 The request’s expected time period is used to create an initial milestone schedule. The preset periods use a 14-day, 28-day, or 60-day planning window; a specific date anchors the schedule to that date. Flexible schedules start without assigned due dates. Freelancers can adjust or reorganize the generated schedule after approval.
 
+
+## Major product workflow included in this build
+
+- **Request-specific discovery:** Client prompts cover goal, audience, pages/features, creative direction, references, assets, deadline, budget, feedback, and approval. A small set of request keywords adds web, brand, and commerce questions where relevant.
+- **Client answers and follow-ups:** Clients can answer in the project view. The demo flags blank answers and common vague phrases to create freelancer follow-ups, then shows those answers beside the original request.
+- **Evidence-based brief draft:** The original client wording remains visible while rule-based checks sort statements into confirmed, unclear, and missing information. The freelancer edits the deliverables and questions before sending the brief.
+- **Delivery and payment proposal:** The freelancer enters an estimated delivery and payment schedule, such as an advance, milestone payments, and a final balance. Both are displayed in the approval review.
+- **Approval gate:** The client can ask for changes or approve the proposed brief and commercial terms. Approval creates a project tracking key and a first draft task plan.
+- **Plan and progress:** Freelancers can edit daily task dates, effort estimates, and status as well as public milestones. The tracking page displays milestone completion and recent activity.
+
+## Product concept and implementation boundary
+
+The concept covers client and freelancer workspaces, small teams, tailored clarification, evidence-linked requirements, mutual approval, deadline-aware planning, shared milestones, progress visibility, notifications, version history, PDF export, and analytics. This repository currently delivers a browser-based single-device prototype of the main request-to-approval-to-tracking flow.
+
+The live app stores projects in local storage. The generated questions and brief checks are deterministic starter rules; they are not connected to an LLM. It has no account authentication, private invitation links, backend API, hosted database, real-time cross-device sync, or server-side file storage. GitHub Pages only serves the static frontend. Do not use the demo for sensitive client data.
+
+## Suggested next phases
+
+1. Add a hosted API, database, authentication, and expiring private client invitations.
+2. Add a schema-constrained AI service with source references and human review for every generated result.
+3. Add server-sent or WebSocket updates, notifications, and multi-user activity history.
+4. Add brief version comparison, PDF export, and project analytics.
+
 ## Run locally
 
 Requires Node.js 20 or later.
