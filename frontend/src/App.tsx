@@ -13,6 +13,22 @@ type Project = {
 const STORAGE_KEY='briefready_round2_projects_v1'
 const THEME_KEY='briefready_round2_theme_v1'
 const sample = "I need a modern website for my small clothing business. It should look professional and work well on phones. Customers should be able to see our products and contact us. I want it done soon, maybe in a few weeks. I have some photos but I am not sure what else you need. Please make it attractive and easy to use."
+const clientQuestions=[
+ "What is your target delivery date, and are there any fixed milestones?",
+ "Freelancer: Based on the confirmed scope, what delivery estimate can you commit to?",
+ "Which payment structure do you prefer: an upfront advance plus final balance, milestone payments, or full payment after delivery?",
+ "If there is an advance, what amount or percentage is due to start, and when is the remaining balance due?",
+ "Should payments depend on milestone approval? If so, which milestones and amounts?",
+ "What budget range should the freelancer plan around?",
+ "Who is the primary audience, and what should they feel, understand, or do?",
+ "What tone, mood, visual style, or brand personality should guide the work?",
+ "Which references inspire you, and what specifically do you like about them?",
+ "Are there styles, colors, words, features, or approaches you want the freelancer to avoid?",
+ "Who will provide copy, images, logos, brand assets, and approvals, and by what dates?",
+ "What will count as successful delivery, who gives final approval, and how many revisions are expected?",
+ "How quickly can you review milestones and send feedback to keep the schedule on track?",
+ "Freelancer: What assumptions, access, or client decisions are needed before work can begin?"
+]
 
 function makeDraft(source:string):Brief {
  const lower=source.toLowerCase()
@@ -38,7 +54,7 @@ function makeDraft(source:string):Brief {
  if(/\bphoto|image|gallery\b/.test(lower))deliverables.push("Placement of client-provided images")
  if(!deliverables.length)deliverables.push("Written list of agreed project outputs")
  deliverables.push("Testing against the approved requirements","Final handover and client review")
- const qs=["What time period are you expecting for this project?", "What is your preferred delivery date, and are there any important milestones?", "What is the budget or expected price range?","Which exact pages, features, and functions must be included?","Do you have examples or reference websites that show the style you want?","Who will provide the text, images, logo, and other content?","What will count as successful completion, and how many revision rounds are expected?"]
+ const qs=clientQuestions
  return {confirmed:confirmed.join('\n'),unclear:unclear.join('\n'),missing:missing.join('\n'),deliverables,questions:qs.map((q,i)=>`${i+1}. ${q}`).join('\n')}
 }
 function buildMilestones(brief:Brief,period:TimelinePeriod,targetDate:string,createdAt:string):Milestone[]{
@@ -100,6 +116,7 @@ export default function App(){
  function addMilestone(projectId:string){setProjects(old=>old.map(p=>p.id===projectId?{...p,milestones:[...p.milestones,{id:crypto.randomUUID(),title:'New milestone',dueDate:p.targetDate||'',status:'Planned'}],updatedAt:new Date().toISOString()}:p))}
  function removeMilestone(projectId:string,milestoneId:string){setProjects(old=>old.map(p=>p.id===projectId?{...p,milestones:p.milestones.filter(m=>m.id!==milestoneId),updatedAt:new Date().toISOString()}:p))}
  function updateBrief<K extends keyof Brief>(key:K,value:Brief[K]){if(brief)setBrief({...brief,[key]:value})}
+ function addQuestionPrompts(){if(!brief)return;const missing=clientQuestions.filter(q=>!brief.questions.includes(q));if(!missing.length){setNotice('All suggested freelancer questions are already included.');return}const count=brief.questions.split('\n').filter(Boolean).length;setBrief({...brief,questions:[brief.questions.trim(),...missing.map((q,i)=>`${count+i+1}. ${q}`)].filter(Boolean).join('\n')});setNotice('Added delivery, payment, and creative discovery questions.')}
  function saveAndSend(){
   if(!active||!brief)return
   const updated={...active,brief,status:'Brief in review' as const,updatedAt:new Date().toISOString()}
@@ -153,7 +170,7 @@ export default function App(){
      <div className="result-card"><div className="section-label"><span className="dot amber"></span> UNCLEAR REQUIREMENTS</div><textarea disabled={role==='client'} value={brief.unclear} onChange={e=>updateBrief('unclear',e.target.value)} rows={5}/></div>
      <div className="result-card"><div className="section-label"><span className="dot red"></span> MISSING DECISIONS</div><textarea disabled={role==='client'} value={brief.missing} onChange={e=>updateBrief('missing',e.target.value)} rows={5}/></div>
      <div className="result-card"><div className="section-label"><ListChecks size={15}/> DELIVERABLES CHECKLIST</div><div className="checklist">{brief.deliverables.map((item,i)=><label className="checkrow" key={i}><input type="checkbox" disabled={role==='client'} checked={!!checked[i]} onChange={e=>setChecked(old=>{const n=[...old];n[i]=e.target.checked;return n})}/><input className="checktext" disabled={role==='client'} value={item} onChange={e=>updateBrief('deliverables',brief.deliverables.map((x,j)=>j===i?e.target.value:x))}/></label>)}</div>{role==='freelancer'&&<button className="addline" onClick={()=>updateBrief('deliverables',[...brief.deliverables,'New deliverable'])}>+ Add deliverable</button>}</div>
-     <div className="result-card questions"><div className="section-label"><HelpCircle size={15}/> QUESTIONS FOR THE CLIENT</div><textarea disabled={role==='client'} value={brief.questions} onChange={e=>updateBrief('questions',e.target.value)} rows={5}/></div>
+     <div className="result-card questions"><div className="section-label"><HelpCircle size={15}/> QUESTIONS FOR THE CLIENT{role==='freelancer'&&<button className="addline" onClick={addQuestionPrompts}>+ Add missing question prompts</button>}</div><textarea disabled={role==='client'} value={brief.questions} onChange={e=>updateBrief('questions',e.target.value)} rows={5}/>{role==='freelancer'&&<button className="addline" onClick={addQuestionPrompts}>+ Add missing question prompts</button>}</div>
     </div>
     {role==='freelancer'&&<div className="formactions"><button className="secondary" onClick={()=>copy(briefText({...active,brief}))}><Clipboard size={15}/> Copy brief</button><button className="generate" onClick={saveAndSend}><Send size={15}/> Save & send to client <ArrowRight size={15}/></button></div>}
     {role==='client'&&active.status==='Brief in review'&&<div className="approvalbar"><div><b>Does this brief accurately describe your project?</b><small>Approve only when the scope and deliverables are correct.</small></div><div className="approvalbuttons"><button className="secondary" onClick={()=>requestChanges(active.id)}><RefreshCw size={15}/> Request changes</button><button className="generate" onClick={()=>approve(active.id)}><Check size={16}/> Approve brief</button></div></div>}
