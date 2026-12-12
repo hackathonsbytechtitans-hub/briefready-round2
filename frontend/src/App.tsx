@@ -143,7 +143,7 @@ export default function App(){
   setProjects(old=>old.map(p=>p.id===active.id?updated:p));setNotice('Brief sent to the client for confirmation.');setActiveId(active.id);setError('')
  }
  function approve(id:string){
-  setProjects(old=>old.map(p=>{if(p.id!==id)return p;const now=new Date().toISOString();const approved={...p,status:'Approved' as const,clientApproved:true,token:p.token||makeToken(),updatedAt:now,activity:[...(p.activity||[]),{id:crypto.randomUUID(),at:now,actor:'Client' as const as const,message:'Approved the project brief and proposed terms'}]};return{...approved,dailyTasks:approved.dailyTasks.length?approved.dailyTasks:buildDailyTasks(approved)}}))
+  setProjects(old=>old.map(p=>{if(p.id!==id)return p;const now=new Date().toISOString();const approved={...p,status:'Approved' as const,clientApproved:true,token:p.token||makeToken(),updatedAt:now,activity:[...(p.activity||[]),{id:crypto.randomUUID(),at:now,actor:'Client' as const,message:'Approved the project brief and proposed terms'}]};return{...approved,dailyTasks:approved.dailyTasks.length?approved.dailyTasks:buildDailyTasks(approved)}}))
   setNotice('Brief approved. A unique project reference has been generated and the first work plan is ready.')
  }
  function requestChanges(id:string){
