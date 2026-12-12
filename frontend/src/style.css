@@ -55,3 +55,16 @@
 .activity-line span{color:var(--ink)}
 .activity-line small{color:var(--faint);font-size:10px}
 @media(max-width:720px){.question-list{grid-template-columns:1fr}.daily-task{grid-template-columns:1fr 1fr}.activity-line{grid-template-columns:1fr}.activity-line small{grid-column:1}}
+
+.learn-principles{margin:42px 0}
+.principle-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.principle-grid article{padding:19px;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.principle-grid article>span{font-size:9px;font-weight:900;letter-spacing:.13em;color:var(--accent)}
+.principle-grid h3{font-size:16px;margin:10px 0 7px}
+.principle-grid p{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+.concept-audience{margin:18px 0 14px}
+.architecture-note{display:grid;gap:8px;padding:17px 20px;border:1px solid var(--line);border-radius:13px;background:var(--surface-raised)}
+.architecture-note b{font-size:11px;color:var(--accent)}
+.architecture-note span{font-size:12px;font-weight:750;line-height:1.6}
+.architecture-note small{font-size:10px;color:var(--muted);line-height:1.6}
+@media(max-width:640px){.principle-grid{grid-template-columns:1fr}}
