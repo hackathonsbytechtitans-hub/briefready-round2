@@ -36,6 +36,7 @@ export default function AuthGate({ children }: AuthGateProps) {
   const [showSignIn, setShowSignIn] = useState(false)
   const [ready, setReady] = useState(!cloudEnabled)
   const [email, setEmail] = useState('')
+  const [otp, setOtp] = useState('')
   const [mailPreference, setMailPreference] = useState<MailProvider>(() => { try { const saved=localStorage.getItem(MAIL_PREFERENCE_KEY); return saved&&saved in MAIL_PROVIDERS?saved as MailProvider:'auto' } catch { return 'auto' } })
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -117,6 +118,24 @@ export default function AuthGate({ children }: AuthGateProps) {
     } finally { setBusy(false) }
   }
 
+  async function verifyEmailCode(event: FormEvent) {
+    event.preventDefault()
+    if (!supabase || !email.trim() || !otp.trim()) return
+    setBusy(true)
+    setMessage('')
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: email.trim().toLowerCase(),
+        token: otp.trim(),
+        type: 'email',
+      })
+      if (error) throw error
+      setSession(data.session)
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'That code could not be verified. Check it and try again.')
+    } finally { setBusy(false) }
+  }
+
   async function signOut() { if (supabase) await supabase.auth.signOut() }
 
   if (cloudMisconfigured) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><h1>Workspace setup incomplete</h1><p>Shared storage needs both Supabase settings. Configure the Supabase URL and publishable key to enable sign-in.</p></section></main>
@@ -127,7 +146,7 @@ export default function AuthGate({ children }: AuthGateProps) {
     <div className="eyebrow auth-eyebrow"><BriefcaseBusiness size={14}/> PRIVATE PROJECT WORKSPACE</div>
     <h1>{inviteToken ? 'Accept your invitation' : 'Sign in to BriefReady'}</h1>
     <p>{inviteToken ? 'Enter the invited email address. We will send a secure sign-in link before adding you to the project.' : 'Use your email to receive a secure sign-in link. New addresses create an account automatically.'}</p>
-    {sent ? <><div className="auth-success"><Check size={18}/><span>Sign-in link sent to <b>{email}</b>. Open it on this device to continue.</span></div><div className="auth-inbox-actions"><label>Open inbox in<select value={mailPreference} onChange={event=>changeMailPreference(event.target.value as MailProvider)}><option value="auto">Choose from my email address</option>{Object.entries(MAIL_PROVIDERS).map(([key,provider])=><option key={key} value={key}>{provider.label}</option>)}</select></label><a className="secondary small auth-open-inbox" href={mailApp.url} target="_blank" rel="noreferrer">Open {mailApp.label} <ArrowRight size={14}/></a><small>Your choice is remembered on this device. Open the sign-in email here, then return to BriefReady in this browser.</small></div></> : <form onSubmit={sendSignInLink}>
+    {sent ? <><div className="auth-success"><Check size={18}/><span>Sign-in email sent to <b>{email}</b>. You can enter its one-time code here, or use the email link once.</span></div><form className="auth-code-form" onSubmit={verifyEmailCode}><label>Email code<input type="text" inputMode="numeric" autoComplete="one-time-code" required value={otp} onChange={event=>setOtp(event.target.value.replace(/\\s/g,''))} placeholder="Enter the code from your email" maxLength={12}/></label><button className="generate" disabled={busy}>{busy ? 'Checking…' : 'Verify code'} <Check size={15}/></button></form><div className="auth-inbox-actions"><label>Open inbox in<select value={mailPreference} onChange={event=>changeMailPreference(event.target.value as MailProvider)}><option value="auto">Choose from my email address</option>{Object.entries(MAIL_PROVIDERS).map(([key,provider])=><option key={key} value={key}>{provider.label}</option>)}</select></label><a className="secondary small auth-open-inbox" href={mailApp.url} target="_blank" rel="noreferrer">Open {mailApp.label} <ArrowRight size={14}/></a><small>Your choice is remembered on this device. If you use the email link, open the newest link only.</small></div></> : <form onSubmit={sendSignInLink}>
       <label>Email address<input type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com"/></label>
       <button className="generate" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'} <Mail size={15}/><ArrowRight size={15}/></button>
     </form>}
