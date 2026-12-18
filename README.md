@@ -1,80 +1,119 @@
-# BriefReady — Round 2 MVP
+# BriefReady
 
-BriefReady helps clients and freelancers turn an initial project request into an agreed brief, then organize approved work around a clear timeline.
+**BriefReady helps a client and freelancer agree on project scope before work begins, then keep the approved brief and delivery progress in one workspace.**
 
-The repository includes the theme selection, project timeline, downloadable tracking key, standalone order progress page, and product explainer page. Shared accounts require the Supabase setup below; without it, the site runs as a single-browser demo.
+Live demo: [hackathonsbytechtitans-hub.github.io/briefready-round2](https://hackathonsbytechtitans-hub.github.io/briefready-round2/)
 
-## How the workflow works
+BriefReady is a hackathon prototype focused on the early stages of freelance work: collecting a request, clarifying details, proposing a brief, agreeing on it, and tracking the work. It is not yet a freelancer marketplace or a payment platform.
 
-1. **Choose a theme.** On opening the workspace, choose Light or Dark. The choice is saved in the browser, and the workspace header also has a control to switch themes later.
-2. **Send a client request.** Enter the project name, client name, optional email, original request, and expected time period. Select a preferred delivery date when choosing **Specific date**.
-3. **Watch the request send.** The submit action starts a three-second thunderstorm with a brief vibration effect. A paper envelope then follows a curved path from the submit button, followed by a paper-style **Request sent** confirmation.
-4. **Prepare the brief.** The freelancer reviews the original wording and can shape the draft into confirmed requirements, unclear points, missing decisions, deliverables, and questions for the client.
-5. **Review and approve.** The client reviews the brief, requests changes if needed, or approves it. Approval creates a project reference.
-6. **Track the approved order.** The client can open **Track your order** in a separate progress window. It shows the overall completion percentage, milestone dates and statuses, expected delivery date, and tracking key.
-7. **Manage the timeline.** The freelancer dashboard groups approved projects by the client’s expected period and due dates. Freelancers can edit the schedule, reorganize milestone dates, add or remove milestones, and mark each milestone Planned, In progress, or Complete.
+## What users can do
 
-## Features
+### Client
 
-- **Branded loading intro:** A large BRIEF READY title zooms into the workspace.
-- **What BriefReady does page:** Linked from the main navigation and theme choice screen, this page explains the idea, the problem it addresses, the complete client–freelancer workflow, and the value for both sides.
-- **Light and Dark themes:** Choose a theme before entering the workspace and switch it at any time from the header.
-- **Client and Freelancer views:** Switch between demo roles in the same browser.
-- **Request time period:** Choose Under 2 weeks, 2–4 weeks, 1–2 months, Specific date, or Flexible. A delivery date is requested for Specific date.
-- **Animated request delivery:** A three-second thunderstorm and vibration effect lead into a curved paper-envelope flight and the Request sent confirmation.
-- **Editable project brief:** Review confirmed requirements, unclear requirements, missing decisions, deliverables, and client questions. The original request remains visible for context.
-- **Freelancer discovery questions:** Prompts cover delivery estimates and milestones, advance and milestone payments, final balance timing, audience, creative direction, references, assets, approvals, and feedback.
-- **Client confirmation:** The client can request changes or approve the brief.
-- **Project reference:** Approval generates a unique reference token that can be copied, looked up, or downloaded as a `.txt` tracking key with the project name, key, and a direct link to its progress page.
-- **Client order tracking:** Approved clients can open a dedicated **Track your order** progress page in a separate window. It displays completion progress, milestone statuses and dates, expected delivery, and the tracking key.
-- **Freelancer timeline dashboard:** View approved project timelines, progress, expected delivery, and upcoming milestones in date order.
-- **Milestone management:** Edit milestone names and dates, update status, add or remove milestones, change the expected time period, and reorganize dates.
-- **Sample request:** Load example project text to explore the workflow.
-- **Email accounts:** When Supabase is configured, sign in or create an account with a one-time email link.
-- **Private shared projects:** Project data is stored in Supabase and available to the owner and invited accounts across devices.
-- **Role-based membership:** Each project membership is stored as Client or Freelancer. The database only returns projects for the signed-in user, and server functions check the member role before saving changes.
-- **Private invitations:** The project owner creates a seven-day invitation link for a specific email and role, then shares that link directly. It can be accepted only by a signed-in account with the matching email, and it can only be used once.
+- Sign in with an email link or enter the one-time code sent to the email address.
+- Submit a project name, original request, and expected delivery period or target date.
+- Answer project-specific questions in the workspace.
+- Review the freelancer's proposed scope, deliverables, estimate, and payment terms.
+- Request changes or approve the brief.
+- Revisit the shared project and check its milestones, schedule, and activity.
+- Use a tracking reference to find the project, subject to project access permissions.
 
-## Timeline behavior
+### Freelancer
 
-The request’s expected time period is used to create an initial milestone schedule. The preset periods use a 14-day, 28-day, or 60-day planning window; a specific date anchors the schedule to that date. Flexible schedules start without assigned due dates. Freelancers can adjust or reorganize the generated schedule after approval.
+- Review the client's original request and an editable brief draft.
+- See confirmed requirements, unclear wording, missing decisions, suggested deliverables, and follow-up questions.
+- Ask follow-up questions and review the client's answers.
+- Prepare and revise the project brief, estimate, payment terms, and milestones.
+- After approval, organize tasks, due dates, estimated effort, dependencies, and progress.
+- Invite a client or freelancer to a project using a private invitation link.
 
+### Shared workflow
 
-## Major product workflow included in this build
+1. The client submits a project request.
+2. BriefReady creates an initial brief draft and suggested questions from the request.
+3. The freelancer reviews the scope, asks for missing information, and proposes deliverables, an estimate, payment terms, and a schedule.
+4. The client answers questions and reviews the proposal.
+5. The client requests revisions or approves the brief. The freelancer can revise and resubmit it.
+6. Approval creates a project tracking reference and a first task plan.
+7. The freelancer updates project tasks and milestones; authorized participants can check progress and activity.
 
-- **Request-specific discovery:** Client prompts cover goal, audience, pages/features, creative direction, references, assets, deadline, budget, feedback, and approval. A small set of request keywords adds web, brand, and commerce questions where relevant.
-- **Client answers and follow-ups:** Clients can answer in the project view. The demo flags blank answers and common vague phrases to create freelancer follow-ups, then shows those answers beside the original request.
-- **Evidence-based brief draft:** The original client wording remains visible while rule-based checks sort statements into confirmed, unclear, and missing information. The freelancer edits the deliverables and questions before sending the brief.
-- **Delivery and payment proposal:** The freelancer enters an estimated delivery and payment schedule, such as an advance, milestone payments, and a final balance. Both are displayed in the approval review.
-- **Approval gate:** The client can ask for changes or approve the proposed brief and commercial terms. Approval creates a project tracking key and a first draft task plan.
-- **Plan and progress:** Freelancers can edit daily task dates, effort estimates, and status as well as public milestones. The tracking page displays milestone completion and recent activity.
+BriefReady keeps the original request available beside the evolving brief. It also records brief versions so participants can revisit prior decisions.
 
-## Product concept and implementation boundary
+## Current feature set
 
-BriefReady turns an initial client request into a jointly reviewed brief, then carries the approved scope into a delivery plan and progress view. The main request-to-approval-to-tracking flow works in demo mode without a backend. With Supabase configured, it uses authenticated shared project storage and private role-based membership.
+- Client and freelancer workspace views.
+- Light and dark themes.
+- Project request form with expected time period and optional target date.
+- Rule-based brief drafting that sorts request details into confirmed, unclear, and missing items.
+- Request-specific discovery questionnaire, with extra prompts for common website, brand, and commerce requests.
+- Client answers and freelancer follow-up questions.
+- Editable deliverables, estimates, and payment terms.
+- Client review, change requests, and approval.
+- Brief version history.
+- Tracking key and project progress view.
+- Milestone planner with dates, estimated work hours, dependencies, and statuses.
+- Daily task plan with dates, effort estimates, and progress statuses.
+- Scheduling estimates that account for freelancer availability and client review time.
+- Recent project activity.
+- Private invitations with role assignment and an expiry period.
+- First-run workflow guide and a product overview page.
+- Downloadable tracking-key text file.
+- Playwright end-to-end test script for the demo workflow and configuration edge cases.
 
-The app has two modes. When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are both configured, it requires email sign-in and reads project data from Supabase. When neither is configured, it runs in a single-browser demo and uses local storage. If only one is present, the app displays a setup error and does not silently save data to demo storage. The browser build never contains the Supabase service-role secret.
+## What the brief generator does
 
-Shared projects require the database migration and three Supabase Edge Functions documented below. The database uses row-level security for project membership. The `save-project` function enforces role-specific updates; invitation functions create hashed, expiring tokens and accept them only for the invited email. Invitations are copied and shared by the project owner; the app does not send invitation email. Demo mode stores requests locally and should not be used for sensitive client data.
+The first brief is a **draft for people to review**, not an AI-generated contract or an automatically verified specification. The app uses deterministic text checks and keyword-based question suggestions to flag vague wording, likely missing decisions, and relevant follow-up topics. The freelancer and client are responsible for correcting and agreeing on the final brief.
 
-The clarification questions and draft brief checks use deterministic starter rules based on request text. Supabase sharing is not real-time; collaborators see saved data after loading or refreshing the project view. Invitations are generated as private, expiring links for manual sharing; the app does not send email.
+## Data, sign-in, and project access
 
-## Enable shared accounts and projects
+BriefReady has two operating modes:
 
-1. The hosted `BriefReady` project is in the Mumbai region. Its database schema is created by `supabase/migrations/20261218032509_shared_projects_20261218.sql`; the RLS policy and index tune-up is recorded in `supabase/migrations/20261218032807_rls_policy_initplan_fix.sql`.
-2. In **Authentication → URL Configuration**, set the Site URL to `https://hackathonsbytechtitans-hub.github.io/briefready-round2/` and add these redirect URLs: `https://hackathonsbytechtitans-hub.github.io/briefready-round2/**`, `http://localhost:5173/**`, and `http://127.0.0.1:5173/**`. The magic-link sign-in flow needs these destinations allowlisted.
-3. The three JWT-protected Edge Functions are `create-project-invitation`, `accept-project-invitation`, and `save-project`. The hosted functions are deployed; their CORS allowlist contains the GitHub Pages and local development origins. Supabase supplies server-side URL and service-role environment variables to Edge Functions; the service-role key is never placed in the browser build.
-4. The GitHub Pages workflow contains the Supabase URL and **publishable** client key. Publishable keys are designed to be included in browser applications; row-level security protects the data. Do not replace it with a service-role key. On local development, copy `frontend/.env.example` to `frontend/.env.local` and fill in the same URL and publishable key.
-5. Once the Site URL and redirect URLs are saved, sign in with email. Create a client request, open its brief, create a private participant invitation, and share the link with the exact email address entered. The invitee signs in with that address to accept the invitation.
+### Cloud mode
 
-The Supabase backend is provisioned and the Pages workflow is configured. Until the Site URL and redirect allowlist are saved, email sign-in may redirect to the wrong destination. If local environment variables are absent, local development uses demo mode.
+When both `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured, users sign in through Supabase Auth. Project records are stored in Supabase and can be accessed across devices by authenticated, authorized project members.
 
-## Remaining product work
+A project owner can invite another participant and choose a Client or Freelancer role. The invite link is bound to the invited email, expires after seven days, and can be accepted once. The owner shares the invitation link directly; the app does not send invitation emails. Project access is enforced with database row-level security and server-side role checks.
 
-1. Configure and deploy the Supabase project, functions, and GitHub Actions public client settings to enable cross-device collaboration on the hosted site.
-2. Add brief version history, change comparisons, and decision/conflict records.
-3. Add an estimate- and dependency-aware delivery planner that accounts for freelancer availability and client review time, then reschedules and notifies both sides when work slips.
-4. Add real-time updates and email notifications.
+The tracking reference helps identify a project. It is not a password and does not bypass authentication or project membership.
+
+### Local demo mode
+
+When neither Supabase setting is present, BriefReady stores projects in the browser's `localStorage`. This is useful for exploring the workflow on one device, but data does not sync to another browser or device. Do not use local demo mode for sensitive client information.
+
+If only one Supabase setting is present, the app shows a configuration error rather than silently switching to local storage.
+
+Email is used for account sign-in and verification. The project brief is stored in the BriefReady workspace, not in the user's Gmail inbox. The current workflow does not provide a built-in real-time chat or automatic project email updates.
+
+## Technical architecture
+
+- **Frontend:** React, TypeScript, Vite, and Lucide icons.
+- **Hosting:** GitHub Pages serves the static frontend. GitHub Actions installs dependencies, runs the TypeScript/Vite production build, and deploys the generated `frontend/dist` folder.
+- **Authentication:** Supabase Auth email link and one-time-code verification.
+- **Database:** Supabase PostgreSQL. The `projects` table stores the project payload and owner; `project_members` associates authenticated users with a project and role; `project_invitations` stores expiring, hashed invitation tokens.
+- **Authorization:** PostgreSQL row-level security restricts project reads. The save function applies role-specific write checks.
+- **Server functions:** Supabase Edge Functions handle project saves, invitation creation, and invitation acceptance.
+
+### Main project data
+
+A project contains its title, original request, client details, timeline, status, brief, client answers, follow-up questions, estimate, payment terms, milestones, daily tasks, activity, approval state, tracking key, and brief-version snapshots.
+
+### Edge Functions
+
+- `save-project`: validates the signed-in project participant and role before saving project updates.
+- `create-project-invitation`: creates a project invitation for an email address and role.
+- `accept-project-invitation`: validates and accepts an invitation for the matching authenticated email.
+
+The browser uses only the Supabase publishable/anonymous key. Never put a Supabase service-role key in frontend code or the GitHub Pages build.
+
+## Known limitations
+
+- The questionnaire and brief draft rely on starter rules, not a language model or human verification.
+- The client and freelancer collaborate through structured project fields and activity; there is no live chat thread.
+- Project changes are not a real-time collaborative editor. Participants may need to reload to see another user's latest saved changes.
+- Invitation links are shared manually; the app does not email invitations.
+- There is no public freelancer search, marketplace, portfolio or review system, contract workflow, payment processing, escrow, invoice handling, or dispute resolution.
+- Local demo data stays in the current browser. Cross-device use requires cloud mode and the correct project account or invitation.
+- This is a prototype. Validate access rules, email delivery, and the full two-account workflow before using it for real client work.
 
 ## Run locally
 
@@ -86,38 +125,50 @@ npm ci
 npm run dev
 ```
 
-## Build locally
+To enable shared cloud storage locally, copy `frontend/.env.example` to `frontend/.env.local` and set:
+
+```env
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-publishable-or-anon-key
+```
+
+Do not commit `.env.local` or place service-role secrets in frontend variables.
+
+## Build and test
 
 ```bash
 cd frontend
 npm ci
 npm run build
-```
-
-The deployable site is generated in `frontend/dist`.
-
-## Verify locally
-
-The Playwright end-to-end suite covers the request-to-approval-to-tracking demo journey, invalid requests, malformed local storage recovery, and incomplete cloud configuration.
-
-```bash
-cd frontend
-npm ci
 npm run test:e2e
 ```
 
+The build runs TypeScript project checks and creates the production site in `frontend/dist`. The Playwright suite covers the main demo journey and selected invalid-request and configuration cases.
+
+## Supabase setup
+
+The repository includes database migrations and Edge Function source under `supabase/`.
+
+1. Create or select a Supabase project.
+2. Apply the SQL migrations in `supabase/migrations/`.
+3. Deploy `save-project`, `create-project-invitation`, and `accept-project-invitation`.
+4. Configure Supabase Auth's Site URL and allowed redirects for the deployed site and any local development URLs.
+5. Configure the GitHub Pages build with the Supabase project URL and publishable key.
+6. Test sign-in, project creation, invitation acceptance, and edits using separate client and freelancer accounts.
+
+For the hosted demo, the Pages URL is `https://hackathonsbytechtitans-hub.github.io/briefready-round2/`. Keep Supabase service-role secrets in server-side function settings only.
+
 ## Deploy to GitHub Pages
 
-This repository includes a GitHub Actions workflow that builds the frontend and publishes it to GitHub Pages.
+The `.github/workflows/deploy.yml` workflow builds and publishes the frontend when changes are pushed to `main`, and can also be started manually from the repository's Actions tab. Set the repository's Pages source to **GitHub Actions**.
 
-1. Push the project folder to a GitHub repository on the `main` branch.
-2. In the repository, open **Settings → Pages** and set the publishing source to **GitHub Actions**.
-3. The workflow runs on each push to `main`. Find the published URL in **Actions → Deploy BriefReady to GitHub Pages** or **Settings → Pages**.
+## Product roadmap
 
-You can also start a deployment manually from the repository’s **Actions** tab.
+1. **Reliability:** test sign-in, invitations, saving, revisions, approvals, and tracking across two accounts and multiple devices.
+2. **Collaboration:** add project conversation threads, notifications, and secure file sharing.
+3. **Freelancer productivity:** add reusable templates, saved clients, project search, exports, and an active-project dashboard.
+4. **Agency support:** add team workspaces, member roles, assignments, and shared project oversight.
+5. **Discovery:** pilot opt-in freelancer profiles, portfolios, search, and contact requests after validating demand and moderation needs.
+6. **Payments and reviews:** investigate milestone payments and verified reviews only after operational, refund, privacy, and fraud controls are defined.
 
-## Data and privacy
-
-This MVP has no backend. Project requests, approvals, timelines, and theme preference are stored in the browser’s local storage. They are available only in that browser on that device, so the demo role switch does not synchronize data between separate clients and freelancers or across devices. GitHub Pages serves the static app and does not provide server-side storage. Do not enter sensitive or private client information in this demo.
-
-The brief drafter uses deterministic text checks to keep requirements and unresolved decisions visible.
+Potential commercialization could begin with a free core workflow, then test paid templates, higher project limits, branded exports, or small-team features with freelancers before investing in a full marketplace. These are future plans, not features currently included.
