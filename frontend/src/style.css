@@ -91,3 +91,8 @@
 .invite-link label{flex:1;min-width:0}
 .invite-link input{font-size:12px}
 @media(max-width:700px){.auth-card{padding:24px}.account-email{display:none}.invite-row{grid-template-columns:1fr}.invite-link{align-items:stretch;flex-direction:column}}
+
+/* Focused project review popup */
+.app.review-window .wrap > :not(.briefworkspace) { display: none !important; }
+.app.review-window .wrap { padding-top: 20px; }
+.app.review-window .briefworkspace { margin-top: 0; max-height: calc(100vh - 108px); overflow: auto; }
