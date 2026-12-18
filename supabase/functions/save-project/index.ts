@@ -54,7 +54,22 @@ Deno.serve(async request => {
   const clientFields = ['clientAnswers', 'status', 'clientApproved', 'token', 'followUpQuestions', 'dailyTasks', 'activity', 'briefHistory', 'scopeConflicts', 'updatedAt']
   const freelancerFields = ['brief', 'status', 'freelancerApproved', 'freelancerEstimate', 'paymentTerms', 'milestones', 'dailyTasks', 'activity', 'briefHistory', 'scopeConflicts', 'freelancerHoursPerWeek', 'clientReviewDays', 'updatedAt']
   const editable = new Set(role === 'client' ? clientFields : freelancerFields)
-  const forbidden = changedKeys(previous, next).filter(key => !editable.has(key) && key !== 'accessRole')
+  const clientNormalizationOnly = (key: string) => {
+    if (role !== 'client') return false
+    if (key === 'freelancerHoursPerWeek') return previous.freelancerHoursPerWeek === undefined && next.freelancerHoursPerWeek === 25
+    if (key === 'clientReviewDays') return previous.clientReviewDays === undefined && next.clientReviewDays === 2
+    if (key === 'milestones' && Array.isArray(previous.milestones) && Array.isArray(next.milestones)) {
+      return previous.milestones.length === next.milestones.length && previous.milestones.every((oldMilestone: any, index: number) => {
+        const current = next.milestones[index]
+        return current?.id === oldMilestone.id && current?.title === oldMilestone.title
+          && current?.dueDate === oldMilestone.dueDate && current?.status === oldMilestone.status
+          && Number(current?.estimateHours) === (Number(oldMilestone.estimateHours) || 8)
+          && stable(current?.dependsOn) === stable(Array.isArray(oldMilestone.dependsOn) ? oldMilestone.dependsOn : [])
+      })
+    }
+    return false
+  }
+  const forbidden = changedKeys(previous, next).filter(key => !editable.has(key) && key !== 'accessRole' && !clientNormalizationOnly(key))
   if (forbidden.length) return Response.json({ error: `Your ${role} role cannot change: ${forbidden.join(', ')}.` }, { status: 403, headers: cors })
 
   const oldStatus = previous.status
