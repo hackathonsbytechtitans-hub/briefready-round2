@@ -8,6 +8,8 @@ export type CloudAccess = {
   signOut: () => Promise<void>
   inviteRole: 'client' | 'freelancer' | null
   message: string
+  demoMode: boolean
+  exitDemo: () => void
 }
 
 type AuthGateProps = { children: (access: CloudAccess) => React.ReactNode }
@@ -31,6 +33,8 @@ function suggestedMailProvider(address:string):Exclude<MailProvider,'auto'>{
 
 export default function AuthGate({ children }: AuthGateProps) {
   const [session, setSession] = useState<Session | null>(null)
+  const [demoMode, setDemoMode] = useState(() => { try { return sessionStorage.getItem('briefready_local_demo_mode') === 'true' } catch { return false } })
+  const [showSignIn, setShowSignIn] = useState(false)
   const [ready, setReady] = useState(!cloudEnabled)
   const [email, setEmail] = useState('')
   const [mailPreference, setMailPreference] = useState<MailProvider>(() => { try { const saved=localStorage.getItem(MAIL_PREFERENCE_KEY); return saved&&saved in MAIL_PROVIDERS?saved as MailProvider:'auto' } catch { return 'auto' } })
@@ -44,6 +48,8 @@ export default function AuthGate({ children }: AuthGateProps) {
   const activeMailProvider=mailPreference==='auto'?suggestedMailProvider(email):mailPreference
   const mailApp=MAIL_PROVIDERS[activeMailProvider as Exclude<MailProvider,'auto'>]
   function changeMailPreference(value:MailProvider){setMailPreference(value);try{localStorage.setItem(MAIL_PREFERENCE_KEY,value)}catch{/* Keep the current choice for this page session. */}}
+  function startDemo(){try{sessionStorage.setItem('briefready_local_demo_mode','true')}catch{/* Demo mode remains available for this page session. */}setDemoMode(true)}
+  function exitDemo(){try{sessionStorage.removeItem('briefready_local_demo_mode')}catch{/* Continue to sign-in options. */}setDemoMode(false);setShowSignIn(false)}
 
   useEffect(() => {
     if (!supabase) return
@@ -100,9 +106,14 @@ export default function AuthGate({ children }: AuthGateProps) {
 
   async function signOut() { if (supabase) await supabase.auth.signOut() }
 
-  if (cloudMisconfigured) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><h1>Workspace setup incomplete</h1><p>Add both <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to connect shared project storage. This browser will not fall back to demo storage.</p></section></main>
-  if (!cloudEnabled) return <>{children({ session: null, signOut, inviteRole: null, message: '' })}</>
+  if (demoMode) return <>{children({ session: null, signOut, inviteRole: null, message: 'Demo mode: projects are stored only in this browser.', demoMode: true, exitDemo })}</>
+  if (cloudMisconfigured) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><h1>Workspace setup incomplete</h1><p>Shared storage needs both Supabase settings. You can still try the local demo; projects created there stay in this browser.</p><button className="secondary" onClick={startDemo}>Start local demo</button></section></main>
+  if (!cloudEnabled) return <>{children({ session: null, signOut, inviteRole: null, message: '', demoMode: false, exitDemo })}</>
   if (!ready) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><p>Loading your secure workspace…</p></section></main>
+  if (!session && !inviteToken && !showSignIn) return <main className="auth-shell"><section className="auth-card auth-start-card">
+    <div className="brand"><span className="brandicon">B</span> brief<span>ready</span></div><div className="eyebrow auth-eyebrow"><BriefcaseBusiness size={14}/> CHOOSE HOW TO CONTINUE</div><h1>Welcome to BriefReady</h1><p>Use a local demo to explore the workflow on this device, or sign in to access your shared projects.</p>
+    <button className="generate" onClick={()=>setShowSignIn(true)}>Sign in to shared workspace <ArrowRight size={15}/></button><button className="secondary" onClick={startDemo}>Start local demo <ArrowRight size={15}/></button><small className="auth-privacy">Demo projects are saved in this browser only. They are separate from your Supabase projects and are not shared across devices.</small>
+  </section></main>
   if (!session) return <main className="auth-shell"><section className="auth-card">
     <div className="brand"><span className="brandicon">B</span> brief<span>ready</span></div>
     <div className="eyebrow auth-eyebrow"><BriefcaseBusiness size={14}/> PRIVATE PROJECT WORKSPACE</div>
@@ -113,10 +124,12 @@ export default function AuthGate({ children }: AuthGateProps) {
       <button className="generate" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'} <Mail size={15}/><ArrowRight size={15}/></button>
     </form>}
     {message && <div className="notice" role="status">{message}</div>}
+    {!inviteToken&&<button className="auth-demo-link" type="button" onClick={startDemo}>Try local demo instead</button>}
+    {!inviteToken&&<button className="auth-demo-link" type="button" onClick={()=>setShowSignIn(false)}>Back to start options</button>}
     <small className="auth-privacy">Each project is visible only to its owner and invited participants. Your sign-in link verifies your email.</small>
   </section></main>
   if (inviteToken && !inviteReady) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><p>Checking your private invitation…</p></section></main>
-  return <>{children({ session, signOut, inviteRole, message })}</>
+  return <>{children({ session, signOut, inviteRole, message, demoMode: false, exitDemo })}</>
 }
 
 export function AccountButton({ signOut }: { signOut: () => Promise<void> }) {
