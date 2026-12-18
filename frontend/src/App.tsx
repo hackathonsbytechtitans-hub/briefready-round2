@@ -220,7 +220,7 @@ export default function App({cloud}:{cloud:CloudAccess}){
  useEffect(()=>{
   if(!theme||!projectsLoaded||trackingToken||reviewWindow||guideInitialized)return
   setGuideInitialized(true)
-  try{if(!localStorage.getItem('briefready_manual_guide_seen_v2'))setShowGuide(true)}catch{setShowGuide(true)}
+  try{if(!localStorage.getItem('briefready_manual_guide_seen_v1'))setShowGuide(true)}catch{setShowGuide(true)}
  },[theme,projectsLoaded,trackingToken,reviewWindow,guideInitialized])
  useEffect(()=>{
   if(!showGuide)return
@@ -228,7 +228,7 @@ export default function App({cloud}:{cloud:CloudAccess}){
   window.addEventListener('keydown',onKeyDown)
   return()=>window.removeEventListener('keydown',onKeyDown)
  },[showGuide])
- function closeGuide(){setShowGuide(false);try{localStorage.setItem('briefready_manual_guide_seen_v2','1')}catch{}}
+ function closeGuide(){setShowGuide(false);try{localStorage.setItem('briefready_manual_guide_seen_v1','1')}catch{}}
 
  useEffect(()=>{
   if(!theme)return
