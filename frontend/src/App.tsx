@@ -122,20 +122,24 @@ function calculateMilestonePlan(project:Project){
  const availability=Math.max(1,Math.min(80,Number(project.freelancerHoursPerWeek)||25))
  let workDays=0
  let reviewBuffers=0
+ let cursor=today
+ for(const completed of milestones.filter(m=>m.status==='Complete'&&m.dueDate)){
+  const next=addWorkingDays(completed.dueDate,reviewDays+1)
+  if(next>cursor)cursor=next
+ }
  while(pending.length){
-  const ready=pending.filter(m=>m.dependsOn.every(id=>dates.has(id)||!milestones.some(other=>other.id===id)))
-  const batch=ready.length?ready:[pending[0]]
-  if(!ready.length)cycleDetected=true
-  for(const milestone of batch){
-   const dependencyDates=milestone.dependsOn.map(id=>dates.get(id)).filter((value):value is string=>Boolean(value))
-   let start=today
-   for(const dueDate of dependencyDates){const candidate=addWorkingDays(dueDate,reviewDays+1);if(candidate>start)start=candidate}
-   if(dependencyDates.length)reviewBuffers+=reviewDays
-   const duration=milestoneDurationDays(milestone.estimateHours,availability)
-   workDays+=duration
-   dates.set(milestone.id,addWorkingDays(start,duration-1))
-   const index=pending.findIndex(item=>item.id===milestone.id);if(index>=0)pending.splice(index,1)
-  }
+  const readyIndex=pending.findIndex(m=>m.dependsOn.every(id=>dates.has(id)||!milestones.some(other=>other.id===id)))
+  if(readyIndex<0)cycleDetected=true
+  const [milestone]=pending.splice(readyIndex<0?0:readyIndex,1)
+  const dependencyDates=milestone.dependsOn.map(id=>dates.get(id)).filter((value):value is string=>Boolean(value))
+  let start=cursor
+  for(const dueDate of dependencyDates){const candidate=addWorkingDays(dueDate,reviewDays+1);if(candidate>start)start=candidate}
+  if(dependencyDates.length)reviewBuffers+=reviewDays
+  const duration=milestoneDurationDays(milestone.estimateHours,availability)
+  workDays+=duration
+  const dueDate=addWorkingDays(start,duration-1)
+  dates.set(milestone.id,dueDate)
+  cursor=addWorkingDays(dueDate,1)
  }
  const result=milestones.map(m=>({...m,dueDate:dates.get(m.id)||m.dueDate,dependsOn:Array.isArray(m.dependsOn)?m.dependsOn:[]}))
  const finish=result.reduce((latest,m)=>m.dueDate>latest?m.dueDate:latest,'')
