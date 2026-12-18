@@ -51,8 +51,8 @@ Deno.serve(async request => {
   const role: 'client' | 'freelancer' = row.owner_id === userData.user.id
     ? body.role === 'freelancer' ? 'freelancer' : 'client'
     : member!.role as 'client' | 'freelancer'
-  const clientFields = ['clientAnswers', 'status', 'clientApproved', 'token', 'followUpQuestions', 'dailyTasks', 'activity', 'updatedAt']
-  const freelancerFields = ['brief', 'status', 'freelancerApproved', 'freelancerEstimate', 'paymentTerms', 'milestones', 'dailyTasks', 'activity', 'updatedAt']
+  const clientFields = ['clientAnswers', 'status', 'clientApproved', 'token', 'followUpQuestions', 'dailyTasks', 'activity', 'briefHistory', 'scopeConflicts', 'updatedAt']
+  const freelancerFields = ['brief', 'status', 'freelancerApproved', 'freelancerEstimate', 'paymentTerms', 'milestones', 'dailyTasks', 'activity', 'briefHistory', 'scopeConflicts', 'freelancerHoursPerWeek', 'clientReviewDays', 'updatedAt']
   const editable = new Set(role === 'client' ? clientFields : freelancerFields)
   const forbidden = changedKeys(previous, next).filter(key => !editable.has(key) && key !== 'accessRole')
   if (forbidden.length) return Response.json({ error: `Your ${role} role cannot change: ${forbidden.join(', ')}.` }, { status: 403, headers: cors })
@@ -76,6 +76,31 @@ Deno.serve(async request => {
   if (!Array.isArray(next.milestones) || next.milestones.length > 40 || !Array.isArray(next.dailyTasks) || next.dailyTasks.length > 40) {
     return Response.json({ error: 'The project plan is too large or has an invalid shape.' }, { status: 400, headers: cors })
   }
+
+  const oldHistory = Array.isArray(previous.briefHistory) ? previous.briefHistory : []
+  const newHistory = Array.isArray(next.briefHistory) ? next.briefHistory : []
+  const historyPrefixMatches = oldHistory.every((version, index) => stable(version) === stable(newHistory[index]))
+  const addedVersions = newHistory.slice(oldHistory.length)
+  const expectedActor = role === 'client' ? 'Client' : 'Freelancer'
+  if (!historyPrefixMatches || newHistory.length < oldHistory.length || addedVersions.length > 1 || addedVersions.some(version =>
+    version?.actor !== expectedActor
+      || version.version !== (Number(oldHistory.at(-1)?.version) || 0) + 1
+      || typeof version.action !== 'string' || !version.action.trim() || version.action.length > 200
+      || typeof version.at !== 'string' || Number.isNaN(Date.parse(version.at))
+      || !version.snapshot || typeof version.snapshot !== 'object'
+  )) return Response.json({ error: 'Brief history must be appended one valid version at a time by the active project role.' }, { status: 400, headers: cors })
+
+  const availability = Number(next.freelancerHoursPerWeek)
+  const reviewDays = Number(next.clientReviewDays)
+  if (role === 'freelancer' && (!Number.isFinite(availability) || availability < 1 || availability > 80 || !Number.isInteger(reviewDays) || reviewDays < 0 || reviewDays > 30)) {
+    return Response.json({ error: 'Availability must be 1–80 hours per week and client review time 0–30 business days.' }, { status: 400, headers: cors })
+  }
+  if (Array.isArray(next.milestones) && next.milestones.some(milestone =>
+    typeof milestone?.title !== 'string' || !milestone.title.trim() || milestone.title.length > 160
+      || !Number.isFinite(Number(milestone.estimateHours)) || Number(milestone.estimateHours) < 0.5 || Number(milestone.estimateHours) > 5000
+      || !Array.isArray(milestone.dependsOn) || milestone.dependsOn.length > 40
+      || milestone.dependsOn.includes(milestone.id)
+  )) return Response.json({ error: 'Each milestone needs a valid title, work estimate, and dependency list.' }, { status: 400, headers: cors })
 
   const oldActivity = Array.isArray(previous.activity) ? previous.activity : []
   const newActivity = Array.isArray(next.activity) ? next.activity : []
