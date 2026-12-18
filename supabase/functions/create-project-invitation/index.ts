@@ -35,7 +35,7 @@ Deno.serve(async request => {
   }
   let invitationBase: URL
   try { invitationBase = new URL(body.appUrl ?? '') } catch { return Response.json({ error: 'Invalid app URL.' }, { status: 400, headers: cors }) }
-  if (!allowedOrigins.includes(invitationBase.origin) || invitationBase.protocol !== 'https:' && invitationBase.hostname !== 'localhost') {
+  if (!allowedOrigins.has(invitationBase.origin) || invitationBase.protocol !== 'https:' && invitationBase.hostname !== 'localhost') {
     return Response.json({ error: 'The app URL does not match this invitation service.' }, { status: 400, headers: cors })
   }
 
