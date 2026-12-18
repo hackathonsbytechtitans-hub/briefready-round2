@@ -39,7 +39,14 @@ export default function AuthGate({ children }: AuthGateProps) {
   const [mailPreference, setMailPreference] = useState<MailProvider>(() => { try { const saved=localStorage.getItem(MAIL_PREFERENCE_KEY); return saved&&saved in MAIL_PROVIDERS?saved as MailProvider:'auto' } catch { return 'auto' } })
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(() => {
+    const authParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    if (!authParams.has('error')) return ''
+    const code = authParams.get('error_code')
+    return code === 'otp_expired'
+      ? 'This sign-in link has expired or was already opened. Request a fresh link below and use the newest email.'
+      : 'Sign-in did not complete. Request a fresh link below and open it once.'
+  })
   const [inviteRole, setInviteRole] = useState<'client' | 'freelancer' | null>(null)
   const [inviteHandled, setInviteHandled] = useState(false)
   const [inviteReady, setInviteReady] = useState(false)
@@ -47,6 +54,14 @@ export default function AuthGate({ children }: AuthGateProps) {
   const activeMailProvider=mailPreference==='auto'?suggestedMailProvider(email):mailPreference
   const mailApp=MAIL_PROVIDERS[activeMailProvider as Exclude<MailProvider,'auto'>]
   function changeMailPreference(value:MailProvider){setMailPreference(value);try{localStorage.setItem(MAIL_PREFERENCE_KEY,value)}catch{/* Keep the current choice for this page session. */}}
+
+  useEffect(() => {
+    const authParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    if (!authParams.has('error')) return
+    const cleanUrl = new URL(window.location.href)
+    cleanUrl.hash = ''
+    window.history.replaceState({}, '', cleanUrl)
+  }, [])
 
   useEffect(() => {
     if (!supabase) return
@@ -89,6 +104,7 @@ export default function AuthGate({ children }: AuthGateProps) {
     setMessage('')
     try {
       const redirect = new URL(window.location.href)
+      redirect.hash = ''
       if (inviteToken) redirect.searchParams.set('invite', inviteToken)
       const { error } = await supabase.auth.signInWithOtp({
         email: email.trim().toLowerCase(),
