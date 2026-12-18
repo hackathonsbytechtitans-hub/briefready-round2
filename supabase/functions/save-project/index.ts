@@ -97,8 +97,10 @@ Deno.serve(async request => {
   const historyPrefixMatches = oldHistory.every((version, index) => stable(version) === stable(newHistory[index]))
   const addedVersions = newHistory.slice(oldHistory.length)
   const expectedActor = role === 'client' ? 'Client' : 'Freelancer'
+  const validInitialClientVersion = oldHistory.length === 0 && newHistory.length === 1
+    && addedVersions[0]?.actor === 'Client' && addedVersions[0]?.version === 1
   if (!historyPrefixMatches || newHistory.length < oldHistory.length || addedVersions.length > 1 || addedVersions.some(version =>
-    version?.actor !== expectedActor
+    (version?.actor !== expectedActor && !(validInitialClientVersion && version === addedVersions[0]))
       || version.version !== (Number(oldHistory.at(-1)?.version) || 0) + 1
       || typeof version.action !== 'string' || !version.action.trim() || version.action.length > 200
       || typeof version.at !== 'string' || Number.isNaN(Date.parse(version.at))
