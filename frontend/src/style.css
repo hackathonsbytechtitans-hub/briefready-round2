@@ -68,3 +68,26 @@
 .architecture-note span{font-size:12px;font-weight:750;line-height:1.6}
 .architecture-note small{font-size:10px;color:var(--muted);line-height:1.6}
 @media(max-width:640px){.principle-grid{grid-template-columns:1fr}}
+
+.auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink)}
+.auth-card{width:min(100%,500px);padding:34px;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:0 24px 70px #0002}
+.auth-card>.brand{display:inline-flex;align-items:center;margin-bottom:32px;font-weight:800;font-size:20px}
+.auth-eyebrow{margin-bottom:14px}
+.auth-card h1{margin:0 0 12px;font-size:clamp(28px,5vw,38px);letter-spacing:-.04em}
+.auth-card>p{color:var(--muted);line-height:1.6;margin:0 0 24px}
+.auth-card form{display:grid;gap:18px}
+.auth-card label,.invite-row label,.invite-link label{display:grid;gap:8px;font-size:13px;font-weight:700}
+.auth-card input,.invite-row input,.invite-row select,.invite-link input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised);color:var(--ink);font:inherit}
+.auth-card form .generate{justify-content:center;min-height:46px}
+.auth-success{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--good) 14%,var(--surface));color:var(--ink);line-height:1.5}
+.auth-privacy{display:block;margin-top:22px;color:var(--muted);line-height:1.5}
+.auth-notice{position:fixed;z-index:10;top:16px;left:50%;transform:translateX(-50%);max-width:min(92vw,620px);padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 8px 24px #0002;color:var(--ink)}
+.account-email{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+.collaborator-panel{margin:22px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface-raised)}
+.collaborator-panel>p{margin:8px 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
+.invite-row{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:14px;align-items:end}
+.invite-row .generate{min-height:43px}
+.invite-link{display:flex;align-items:end;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.invite-link label{flex:1;min-width:0}
+.invite-link input{font-size:12px}
+@media(max-width:700px){.auth-card{padding:24px}.account-email{display:none}.invite-row{grid-template-columns:1fr}.invite-link{align-items:stretch;flex-direction:column}}

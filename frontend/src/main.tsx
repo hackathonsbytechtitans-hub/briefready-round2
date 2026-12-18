@@ -1,8 +1,9 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import AuthGate from './AuthGate'
 import './style.css'
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>)
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><AuthGate>{access => <App cloud={access} />}</AuthGate></React.StrictMode>)
 
 const preloader = document.getElementById('preloader')
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
