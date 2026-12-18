@@ -4,10 +4,12 @@ import { AccountButton, type CloudAccess } from './AuthGate'
 import { supabase } from './lib/backend'
 
 type Brief = { confirmed:string; unclear:string; missing:string; deliverables:string[]; questions:string }
-type Milestone = {id:string; title:string; dueDate:string; status:'Planned'|'In progress'|'Complete'}
+type Milestone = {id:string; title:string; dueDate:string; status:'Planned'|'In progress'|'Complete'; estimateHours:number; dependsOn:string[]}
 type TimelinePeriod = 'Under 2 weeks'|'2–4 weeks'|'1–2 months'|'Specific date'|'Flexible'
 type DailyTask = {id:string; title:string; plannedDate:string; estimateHours:number; status:'Planned'|'In progress'|'Complete'}
 type ActivityEvent = {id:string; at:string; actor:'Client'|'Freelancer'|'System'; message:string}
+type BriefVersionSnapshot = {brief:Brief; clientAnswers:Record<string,string>; followUpQuestions:string[]; freelancerEstimate:string; paymentTerms:string; status:Project['status']; scopeConflicts:string[]}
+type BriefVersion = {id:string; version:number; at:string; actor:'Client'|'Freelancer'; action:string; snapshot:BriefVersionSnapshot}
 type Project = {
  id:string; title:string; clientName:string; clientEmail:string; originalRequest:string;
  timelinePeriod:TimelinePeriod; targetDate:string; milestones:Milestone[];
@@ -15,7 +17,8 @@ type Project = {
  token?:string; createdAt:string; updatedAt:string;
  questionnaire:string[]; clientAnswers:Record<string,string>; followUpQuestions:string[];
  freelancerEstimate:string; paymentTerms:string; dailyTasks:DailyTask[]; activity:ActivityEvent[];
- clientApproved:boolean; freelancerApproved:boolean
+ clientApproved:boolean; freelancerApproved:boolean; briefHistory:BriefVersion[]; scopeConflicts:string[];
+ freelancerHoursPerWeek:number; clientReviewDays:number;
  accessRole?:'client'|'freelancer'
 }
 const STORAGE_KEY='briefready_round2_projects_v1'
@@ -78,7 +81,65 @@ function buildMilestones(brief:Brief,period:TimelinePeriod,targetDate:string,cre
  const end=targetDate?new Date(targetDate+'T12:00:00'):new Date(createdAt)
  if(!targetDate){const days:Record<TimelinePeriod,number>={'Under 2 weeks':14,'2–4 weeks':28,'1–2 months':60,'Specific date':0,'Flexible':0};end.setDate(end.getDate()+days[period])}
  const hasDates=Boolean(targetDate)||period!=='Flexible'
- return titles.map((title,index)=>{const day=hasDates?new Date(new Date(createdAt).getTime()+(end.getTime()-new Date(createdAt).getTime())*index/Math.max(1,titles.length-1)):null;return{id:crypto.randomUUID(),title,dueDate:day?day.toISOString().slice(0,10):'',status:index===0?'In progress':'Planned'}})
+ const rows=titles.map((title,index)=>{const day=hasDates?new Date(new Date(createdAt).getTime()+(end.getTime()-new Date(createdAt).getTime())*index/Math.max(1,titles.length-1)):null;return{id:crypto.randomUUID(),title,dueDate:day?day.toISOString().slice(0,10):'',status:index===0?'In progress' as const:'Planned' as const,estimateHours:index===0?2:index===titles.length-1?4:8,dependsOn:index?[] as string[]:[] as string[]}})
+ return rows.map((row,index)=>({...row,dependsOn:index?[rows[index-1].id]:[]}))
+}
+function briefSnapshot(project:Project,brief:Brief=project.brief):BriefVersionSnapshot{return{brief:{...brief,deliverables:[...brief.deliverables]},clientAnswers:{...project.clientAnswers},followUpQuestions:[...project.followUpQuestions],freelancerEstimate:project.freelancerEstimate||'',paymentTerms:project.paymentTerms||'',status:project.status,scopeConflicts:[...(project.scopeConflicts||[])]}}
+function recordBriefVersion(project:Project,actor:'Client'|'Freelancer',action:string):Project{
+ const snapshot=briefSnapshot(project)
+ const history=project.briefHistory||[]
+ if(history.length&&JSON.stringify(history[history.length-1].snapshot)===JSON.stringify(snapshot))return project
+ return{...project,briefHistory:[...history,{id:crypto.randomUUID(),version:(history[history.length-1]?.version||0)+1,at:new Date().toISOString(),actor,action,snapshot}]}
+}
+function historyDiff(before:BriefVersionSnapshot,after:BriefVersionSnapshot){
+ const stringify=(value:unknown)=>Array.isArray(value)?value.join('\\n'):typeof value==='object'&&value!==null?JSON.stringify(value,null,2):String(value??'')
+ const fields:Array<[string,unknown,unknown]>=[
+  ['Confirmed requirements',before.brief.confirmed,after.brief.confirmed],
+  ['Unclear scope',before.brief.unclear,after.brief.unclear],
+  ['Missing decisions',before.brief.missing,after.brief.missing],
+  ['Deliverables',before.brief.deliverables,after.brief.deliverables],
+  ['Questions for the client',before.brief.questions,after.brief.questions],
+  ['Client answers',before.clientAnswers,after.clientAnswers],
+  ['Follow-up items',before.followUpQuestions,after.followUpQuestions],
+  ['Potential scope conflicts',before.scopeConflicts,after.scopeConflicts],
+  ['Freelancer estimate',before.freelancerEstimate,after.freelancerEstimate],
+  ['Payment terms',before.paymentTerms,after.paymentTerms],
+  ['Project status',before.status,after.status],
+ ]
+ return fields.filter(([,oldValue,newValue])=>stringify(oldValue)!==stringify(newValue)).map(([label,oldValue,newValue])=>({label,before:stringify(oldValue)||'—',after:stringify(newValue)||'—'}))
+}
+function localDateString(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')}
+function addWorkingDays(dateValue:string,days:number){const date=new Date(dateValue+'T12:00:00');let left=Math.max(0,Math.floor(days));while(left>0){date.setDate(date.getDate()+1);if(date.getDay()!==0&&date.getDay()!==6)left--}return localDateString(date)}
+function milestoneDurationDays(hours:number,availabilityHours:number){const capacity=Math.max(1,Math.min(80,availabilityHours))/5;return Math.max(1,Math.ceil(Math.max(.5,Math.min(5000,Number(hours)||.5))/capacity))}
+function calculateMilestonePlan(project:Project){
+ const milestones=project.milestones||[]
+ const dates=new Map<string,string>()
+ milestones.filter(m=>m.status==='Complete'&&m.dueDate).forEach(m=>dates.set(m.id,m.dueDate))
+ const pending=milestones.filter(m=>m.status!=='Complete').map(m=>({...m,dependsOn:Array.isArray(m.dependsOn)?m.dependsOn:[]}))
+ let cycleDetected=false
+ const today=localDateString()
+ const reviewDays=Math.max(0,Math.min(30,Number(project.clientReviewDays)||0))
+ const availability=Math.max(1,Math.min(80,Number(project.freelancerHoursPerWeek)||25))
+ let workDays=0
+ let reviewBuffers=0
+ while(pending.length){
+  const ready=pending.filter(m=>m.dependsOn.every(id=>dates.has(id)||!milestones.some(other=>other.id===id)))
+  const batch=ready.length?ready:[pending[0]]
+  if(!ready.length)cycleDetected=true
+  for(const milestone of batch){
+   const dependencyDates=milestone.dependsOn.map(id=>dates.get(id)).filter((value):value is string=>Boolean(value))
+   let start=today
+   for(const dueDate of dependencyDates){const candidate=addWorkingDays(dueDate,reviewDays+1);if(candidate>start)start=candidate}
+   if(dependencyDates.length)reviewBuffers+=reviewDays
+   const duration=milestoneDurationDays(milestone.estimateHours,availability)
+   workDays+=duration
+   dates.set(milestone.id,addWorkingDays(start,duration-1))
+   const index=pending.findIndex(item=>item.id===milestone.id);if(index>=0)pending.splice(index,1)
+  }
+ }
+ const result=milestones.map(m=>({...m,dueDate:dates.get(m.id)||m.dueDate,dependsOn:Array.isArray(m.dependsOn)?m.dependsOn:[]}))
+ const finish=result.reduce((latest,m)=>m.dueDate>latest?m.dueDate:latest,'')
+ return{milestones:result,finish,workDays,reviewBuffers,cycleDetected}
 }
 function buildDailyTasks(p:Project):DailyTask[]{
  const items=[...new Set([...p.brief.deliverables,...p.milestones.map(m=>m.title)].filter(Boolean))].slice(0,12);const start=new Date(p.createdAt);const dated=p.targetDate?new Date(p.targetDate+'T12:00:00'):null;return items.map((title,i)=>{const day=dated?new Date(start.getTime()+(dated.getTime()-start.getTime())*(i+1)/items.length):null;return{id:crypto.randomUUID(),title,plannedDate:day?day.toISOString().slice(0,10):'',estimateHours:2,status:i===0?'In progress':'Planned'}})
