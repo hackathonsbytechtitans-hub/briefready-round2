@@ -34,6 +34,9 @@ jobs:
       - name: Build site
         run: npm run build
         working-directory: frontend
+        env:
+          VITE_SUPABASE_URL: https://iyuesoqwffbtsdontvta.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_HWIeIt-7fRdWaTLfiyi2eA_0uWJMxRW
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

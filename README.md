@@ -2,7 +2,7 @@
 
 BriefReady helps clients and freelancers turn an initial project request into an agreed brief, then organize approved work around a clear timeline.
 
-> **Deployment:** The latest theme selection, project timelines, downloadable tracking keys, standalone order progress page, and product explainer page are included in the current GitHub Pages build.
+The repository includes the theme selection, project timeline, downloadable tracking key, standalone order progress page, and product explainer page. Shared accounts require the Supabase setup below; without it, the site runs as a single-browser demo.
 
 ## How the workflow works
 
@@ -30,6 +30,10 @@ BriefReady helps clients and freelancers turn an initial project request into an
 - **Freelancer timeline dashboard:** View approved project timelines, progress, expected delivery, and upcoming milestones in date order.
 - **Milestone management:** Edit milestone names and dates, update status, add or remove milestones, change the expected time period, and reorganize dates.
 - **Sample request:** Load example project text to explore the workflow.
+- **Email accounts:** When Supabase is configured, sign in or create an account with a one-time email link.
+- **Private shared projects:** Project data is stored in Supabase and available to the owner and invited accounts across devices.
+- **Role-based membership:** Each project membership is stored as Client or Freelancer. The database only returns projects for the signed-in user, and server functions check the member role before saving changes.
+- **Private invitations:** The project owner creates a seven-day invitation link for a specific email and role, then shares that link directly. It can be accepted only by a signed-in account with the matching email, and it can only be used once.
 
 ## Timeline behavior
 
@@ -47,16 +51,30 @@ The request’s expected time period is used to create an initial milestone sche
 
 ## Product concept and implementation boundary
 
-The concept covers client and freelancer workspaces, small teams, tailored clarification, evidence-linked requirements, mutual approval, deadline-aware planning, shared milestones, progress visibility, notifications, version history, PDF export, and analytics. This repository currently delivers a browser-based single-device prototype of the main request-to-approval-to-tracking flow.
+BriefReady turns an initial client request into a jointly reviewed brief, then carries the approved scope into a delivery plan and progress view. The main request-to-approval-to-tracking flow works in demo mode without a backend. With Supabase configured, it uses authenticated shared project storage and private role-based membership.
 
-The live app stores projects in local storage. Question prompts and brief checks use deterministic starter rules based on the request text. It has no account authentication, private invitation links, backend API, hosted database, real-time cross-device sync, or server-side file storage. GitHub Pages only serves the static frontend. Do not use the demo for sensitive client data.
+The app has two modes. When `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are both configured, it requires email sign-in and reads project data from Supabase. When neither is configured, it runs in a single-browser demo and uses local storage. If only one is present, the app displays a setup error and does not silently save data to demo storage. The browser build never contains the Supabase service-role secret.
 
-## Suggested next phases
+Shared projects require the database migration and three Supabase Edge Functions documented below. The database uses row-level security for project membership. The `save-project` function enforces role-specific updates; invitation functions create hashed, expiring tokens and accept them only for the invited email. Invitations are copied and shared by the project owner; the app does not send invitation email. Demo mode stores requests locally and should not be used for sensitive client data.
 
-1. Add a hosted API, database, authentication, and expiring private client invitations.
-2. Improve the clarification engine with source-linked evidence, validated outputs, and a reviewable change history.
-3. Add server-sent or WebSocket updates, notifications, and multi-user activity history.
-4. Add brief version comparison, PDF export, and project analytics.
+The clarification questions and draft brief checks use deterministic starter rules based on request text. Supabase sharing is not real-time; collaborators see saved data after loading or refreshing the project view. Invitations are generated as private, expiring links for manual sharing; the app does not send email.
+
+## Enable shared accounts and projects
+
+1. The hosted `BriefReady` project is in the Mumbai region. Its database schema is created by `supabase/migrations/20261218032509_shared_projects_20261218.sql`; the RLS policy and index tune-up is recorded in `supabase/migrations/20261218032807_rls_policy_initplan_fix.sql`.
+2. In **Authentication → URL Configuration**, set the Site URL to `https://hackathonsbytechtitans-hub.github.io/briefready-round2/` and add these redirect URLs: `https://hackathonsbytechtitans-hub.github.io/briefready-round2/**`, `http://localhost:5173/**`, and `http://127.0.0.1:5173/**`. The magic-link sign-in flow needs these destinations allowlisted.
+3. The three JWT-protected Edge Functions are `create-project-invitation`, `accept-project-invitation`, and `save-project`. The hosted functions are deployed; their CORS allowlist contains the GitHub Pages and local development origins. Supabase supplies server-side URL and service-role environment variables to Edge Functions; the service-role key is never placed in the browser build.
+4. The GitHub Pages workflow contains the Supabase URL and **publishable** client key. Publishable keys are designed to be included in browser applications; row-level security protects the data. Do not replace it with a service-role key. On local development, copy `frontend/.env.example` to `frontend/.env.local` and fill in the same URL and publishable key.
+5. Once the Site URL and redirect URLs are saved, sign in with email. Create a client request, open its brief, create a private participant invitation, and share the link with the exact email address entered. The invitee signs in with that address to accept the invitation.
+
+The Supabase backend is provisioned and the Pages workflow is configured. Until the Site URL and redirect allowlist are saved, email sign-in may redirect to the wrong destination. If local environment variables are absent, local development uses demo mode.
+
+## Remaining product work
+
+1. Configure and deploy the Supabase project, functions, and GitHub Actions public client settings to enable cross-device collaboration on the hosted site.
+2. Add brief version history, change comparisons, and decision/conflict records.
+3. Add an estimate- and dependency-aware delivery planner that accounts for freelancer availability and client review time, then reschedules and notifies both sides when work slips.
+4. Add real-time updates and email notifications.
 
 ## Run locally
 
@@ -77,6 +95,16 @@ npm run build
 ```
 
 The deployable site is generated in `frontend/dist`.
+
+## Verify locally
+
+The Playwright end-to-end suite covers the request-to-approval-to-tracking demo journey, invalid requests, malformed local storage recovery, and incomplete cloud configuration.
+
+```bash
+cd frontend
+npm ci
+npm run test:e2e
+```
 
 ## Deploy to GitHub Pages
 
