@@ -35,7 +35,7 @@ Deno.serve(async request => {
   const userClient = createClient(url, anonKey, { global: { headers: { Authorization: authHeader } } })
   const { data: userData, error: userError } = await userClient.auth.getUser()
   if (userError || !userData.user) return Response.json({ error: 'Your sign-in session has expired.' }, { status: 401, headers: cors })
-  let body: { project?: Record<string, unknown> }
+  let body: { project?: Record<string, unknown>; role?: 'client' | 'freelancer' }
   try { body = await request.json() } catch { return Response.json({ error: 'Invalid project payload.' }, { status: 400, headers: cors }) }
   const next = body.project
   if (!next || typeof next.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(next.id)) return Response.json({ error: 'Invalid project identifier.' }, { status: 400, headers: cors })
@@ -45,9 +45,12 @@ Deno.serve(async request => {
     admin.from('project_members').select('role').eq('project_id', next.id).eq('user_id', userData.user.id).maybeSingle(),
     admin.from('projects').select('id,owner_id,data').eq('id', next.id).maybeSingle(),
   ])
-  if (!member || rowError || !row) return Response.json({ error: 'You do not have access to this project.' }, { status: 403, headers: cors })
+  if (rowError || !row || (!member && row.owner_id !== userData.user.id)) return Response.json({ error: 'You do not have access to this project.' }, { status: 403, headers: cors })
   const previous = row.data as Record<string, unknown>
-  const role = member.role as 'client' | 'freelancer'
+  // Owners can use the Freelancer workspace on their own requests; invited users remain limited to their stored membership role.
+  const role: 'client' | 'freelancer' = row.owner_id === userData.user.id
+    ? body.role === 'freelancer' ? 'freelancer' : 'client'
+    : member!.role as 'client' | 'freelancer'
   const clientFields = ['clientAnswers', 'status', 'clientApproved', 'token', 'followUpQuestions', 'dailyTasks', 'activity', 'updatedAt']
   const freelancerFields = ['brief', 'status', 'freelancerApproved', 'freelancerEstimate', 'paymentTerms', 'milestones', 'dailyTasks', 'activity', 'updatedAt']
   const editable = new Set(role === 'client' ? clientFields : freelancerFields)
