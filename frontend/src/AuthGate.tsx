@@ -9,12 +9,14 @@ export type CloudAccess = {
   inviteRole: 'client' | 'freelancer' | null
   message: string
   demoMode: boolean
+  enterDemo: () => void
   exitDemo: () => void
 }
 
 type AuthGateProps = { children: (access: CloudAccess) => React.ReactNode }
 type MailProvider = 'auto'|'gmail'|'outlook'|'yahoo'|'icloud'|'proton'
 const MAIL_PREFERENCE_KEY = 'briefready_preferred_mail_provider_v1'
+const DEMO_MODE_KEY = 'briefready_guest_demo_mode_v1'
 const MAIL_PROVIDERS: Record<Exclude<MailProvider,'auto'>,{label:string;url:string}> = {
   gmail:{label:'Gmail',url:'https://mail.google.com/mail/u/0/#inbox'},
   outlook:{label:'Outlook',url:'https://outlook.live.com/mail/0/inbox'},
@@ -33,6 +35,7 @@ function suggestedMailProvider(address:string):Exclude<MailProvider,'auto'>{
 
 export default function AuthGate({ children }: AuthGateProps) {
   const [session, setSession] = useState<Session | null>(null)
+  const [demoMode] = useState(() => !new URLSearchParams(window.location.search).has('invite') && sessionStorage.getItem(DEMO_MODE_KEY) === 'true')
   const [showSignIn, setShowSignIn] = useState(false)
   const [ready, setReady] = useState(!cloudEnabled)
   const [email, setEmail] = useState('')
@@ -136,10 +139,20 @@ export default function AuthGate({ children }: AuthGateProps) {
     } finally { setBusy(false) }
   }
 
-  async function signOut() { if (supabase) await supabase.auth.signOut() }
+  function enterDemo() {
+    if (inviteToken) return
+    sessionStorage.setItem(DEMO_MODE_KEY, 'true')
+    window.location.reload()
+  }
+  function exitDemo() {
+    sessionStorage.removeItem(DEMO_MODE_KEY)
+    window.location.reload()
+  }
+  async function signOut() { sessionStorage.removeItem(DEMO_MODE_KEY); if (supabase) await supabase.auth.signOut() }
 
   if (cloudMisconfigured) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><h1>Workspace setup incomplete</h1><p>Shared storage needs both Supabase settings. Configure the Supabase URL and publishable key to enable sign-in.</p></section></main>
-  if (!cloudEnabled) return <>{children({ session: null, signOut, inviteRole: null, message: '', demoMode: false, exitDemo: () => {} })}</>
+  if (!cloudEnabled) return <>{children({ session: null, signOut, inviteRole: null, message: '', demoMode: false, enterDemo: () => {}, exitDemo: () => {} })}</>
+  if (demoMode && !inviteToken) return <>{children({ session: null, signOut, inviteRole: null, message: '', demoMode: true, enterDemo, exitDemo })}</>
   if (!ready) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><p>Loading your secure workspace…</p></section></main>
   if (!session) return <main className="auth-shell"><section className="auth-card">
     <div className="brand"><span className="brandicon">B</span> brief<span>ready</span></div>
@@ -155,10 +168,11 @@ export default function AuthGate({ children }: AuthGateProps) {
     {sent&&<><div className="auth-inbox-actions"><label>Open inbox in<select value={mailPreference} onChange={event=>changeMailPreference(event.target.value as MailProvider)}><option value="auto">Choose from my email address</option>{Object.entries(MAIL_PROVIDERS).map(([key,provider])=><option key={key} value={key}>{provider.label}</option>)}</select></label><a className="secondary small auth-open-inbox" href={mailApp.url} target="_blank" rel="noreferrer">Open {mailApp.label} <ArrowRight size={14}/></a><small>Your choice is remembered on this device. The sign-in link and one-time code arrive in the same email.</small></div><button className="textbtn" type="button" onClick={()=>{setSent(false);setOtp('');setMessage('Enter your email and request a fresh code.')}}>Send a new code</button></>}
 
     {message && <div className="notice" role="status">{message}</div>}
+    {!inviteToken && <div className="guest-entry"><div><b>Just exploring?</b><small>Try Client and Freelancer mode. Guest projects stay in this browser only.</small></div><button className="secondary" type="button" onClick={enterDemo}>Continue as guest <ArrowRight size={15}/></button></div>}
     <small className="auth-privacy">Each project is visible only to its owner and invited participants. Your sign-in link verifies your email.</small>
   </section></main>
   if (inviteToken && !inviteReady) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><p>Checking your private invitation…</p></section></main>
-  return <>{children({ session, signOut, inviteRole, message, demoMode: false, exitDemo: () => {} })}</>
+  return <>{children({ session, signOut, inviteRole, message, demoMode: false, enterDemo, exitDemo })}</>
 }
 
 export function AccountButton({ signOut }: { signOut: () => Promise<void> }) {

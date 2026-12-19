@@ -79,6 +79,7 @@
 .auth-card label,.invite-row label,.invite-link label{display:grid;gap:8px;font-size:13px;font-weight:700}
 .auth-card input,.invite-row input,.invite-row select,.invite-link input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-raised);color:var(--ink);font:inherit}
 .auth-card form .generate{justify-content:center;min-height:46px}
+.guest-entry{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--surface-soft)}.guest-entry>div{display:grid;gap:4px}.guest-entry b{font-size:12px}.guest-entry small{font-size:10px;color:var(--muted);line-height:1.5}.guest-entry .secondary{flex-shrink:0;justify-content:center}
 .auth-success{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--good) 14%,var(--surface));color:var(--ink);line-height:1.5}
 .auth-privacy{display:block;margin-top:22px;color:var(--muted);line-height:1.5}
 .auth-notice{position:fixed;z-index:10;top:16px;left:50%;transform:translateX(-50%);max-width:min(92vw,620px);padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 8px 24px #0002;color:var(--ink)}
