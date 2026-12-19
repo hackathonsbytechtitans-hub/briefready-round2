@@ -8,64 +8,28 @@ export type CloudAccess = {
   signOut: () => Promise<void>
   inviteRole: 'client' | 'freelancer' | null
   message: string
-  demoMode: boolean
-  enterDemo: () => void
-  exitDemo: () => void
+  guestMode: boolean
+  enterGuestMode: () => void
+  exitGuestMode: () => void
 }
 
+const GUEST_MODE_KEY = 'briefready_guest_mode_v1'
+
 type AuthGateProps = { children: (access: CloudAccess) => React.ReactNode }
-type MailProvider = 'auto'|'gmail'|'outlook'|'yahoo'|'icloud'|'proton'
-const MAIL_PREFERENCE_KEY = 'briefready_preferred_mail_provider_v1'
-const DEMO_MODE_KEY = 'briefready_guest_demo_mode_v1'
-const MAIL_PROVIDERS: Record<Exclude<MailProvider,'auto'>,{label:string;url:string}> = {
-  gmail:{label:'Gmail',url:'https://mail.google.com/mail/u/0/#inbox'},
-  outlook:{label:'Outlook',url:'https://outlook.live.com/mail/0/inbox'},
-  yahoo:{label:'Yahoo Mail',url:'https://mail.yahoo.com/d/folders/1'},
-  icloud:{label:'iCloud Mail',url:'https://www.icloud.com/mail'},
-  proton:{label:'Proton Mail',url:'https://mail.proton.me/u/0/inbox'},
-}
-function suggestedMailProvider(address:string):Exclude<MailProvider,'auto'>{
-  const domain=address.split('@')[1]?.toLowerCase()||''
-  if(domain==='outlook.com'||domain==='hotmail.com'||domain==='live.com'||domain.endsWith('.outlook.com'))return 'outlook'
-  if(domain==='yahoo.com'||domain==='ymail.com')return 'yahoo'
-  if(domain==='icloud.com'||domain==='me.com'||domain==='mac.com')return 'icloud'
-  if(domain==='proton.me'||domain==='protonmail.com')return 'proton'
-  return 'gmail'
-}
 
 export default function AuthGate({ children }: AuthGateProps) {
   const [session, setSession] = useState<Session | null>(null)
-  const [demoMode] = useState(() => !new URLSearchParams(window.location.search).has('invite') && sessionStorage.getItem(DEMO_MODE_KEY) === 'true')
-  const [showSignIn, setShowSignIn] = useState(false)
+  const [guestMode, setGuestMode] = useState(() => !new URLSearchParams(window.location.search).has('invite') && sessionStorage.getItem(GUEST_MODE_KEY) === 'true')
   const [ready, setReady] = useState(!cloudEnabled)
   const [email, setEmail] = useState('')
   const [otp, setOtp] = useState('')
-  const [mailPreference, setMailPreference] = useState<MailProvider>(() => { try { const saved=localStorage.getItem(MAIL_PREFERENCE_KEY); return saved&&saved in MAIL_PROVIDERS?saved as MailProvider:'auto' } catch { return 'auto' } })
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState(() => {
-    const authParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
-    if (!authParams.has('error')) return ''
-    const code = authParams.get('error_code')
-    return code === 'otp_expired'
-      ? 'This sign-in link has expired or was already opened. Request a fresh link below and use the newest email.'
-      : 'Sign-in did not complete. Request a fresh link below and open it once.'
-  })
+  const [message, setMessage] = useState('')
   const [inviteRole, setInviteRole] = useState<'client' | 'freelancer' | null>(null)
   const [inviteHandled, setInviteHandled] = useState(false)
   const [inviteReady, setInviteReady] = useState(false)
   const inviteToken = new URLSearchParams(window.location.search).get('invite')
-  const activeMailProvider=mailPreference==='auto'?suggestedMailProvider(email):mailPreference
-  const mailApp=MAIL_PROVIDERS[activeMailProvider as Exclude<MailProvider,'auto'>]
-  function changeMailPreference(value:MailProvider){setMailPreference(value);try{localStorage.setItem(MAIL_PREFERENCE_KEY,value)}catch{/* Keep the current choice for this page session. */}}
-
-  useEffect(() => {
-    const authParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
-    if (!authParams.has('error')) return
-    const cleanUrl = new URL(window.location.href)
-    cleanUrl.hash = ''
-    window.history.replaceState({}, '', cleanUrl)
-  }, [])
 
   useEffect(() => {
     if (!supabase) return
@@ -108,7 +72,6 @@ export default function AuthGate({ children }: AuthGateProps) {
     setMessage('')
     try {
       const redirect = new URL(window.location.href)
-      redirect.hash = ''
       if (inviteToken) redirect.searchParams.set('invite', inviteToken)
       const { error } = await supabase.auth.signInWithOtp({
         email: email.trim().toLowerCase(),
@@ -139,40 +102,41 @@ export default function AuthGate({ children }: AuthGateProps) {
     } finally { setBusy(false) }
   }
 
-  function enterDemo() {
+  function enterGuestMode() {
     if (inviteToken) return
-    sessionStorage.setItem(DEMO_MODE_KEY, 'true')
+    sessionStorage.setItem(GUEST_MODE_KEY, 'true')
     window.location.reload()
   }
-  function exitDemo() {
-    sessionStorage.removeItem(DEMO_MODE_KEY)
+  function exitGuestMode() {
+    sessionStorage.removeItem(GUEST_MODE_KEY)
     window.location.reload()
   }
-  async function signOut() { sessionStorage.removeItem(DEMO_MODE_KEY); if (supabase) await supabase.auth.signOut() }
+  async function signOut() { sessionStorage.removeItem(GUEST_MODE_KEY); if (supabase) await supabase.auth.signOut() }
 
-  if (cloudMisconfigured) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><h1>Workspace setup incomplete</h1><p>Shared storage needs both Supabase settings. Configure the Supabase URL and publishable key to enable sign-in.</p></section></main>
-  if (!cloudEnabled) return <>{children({ session: null, signOut, inviteRole: null, message: '', demoMode: false, enterDemo: () => {}, exitDemo: () => {} })}</>
-  if (demoMode && !inviteToken) return <>{children({ session: null, signOut, inviteRole: null, message: '', demoMode: true, enterDemo, exitDemo })}</>
+  if (cloudMisconfigured) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><h1>Workspace setup incomplete</h1><p>Add both <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to connect shared project storage. This browser will not fall back to demo storage.</p></section></main>
+  if (!cloudEnabled) return <>{children({ session: null, signOut, inviteRole: null, message: '', guestMode: false, enterGuestMode: () => {}, exitGuestMode })}</>
+  if (guestMode && !inviteToken) return <>{children({ session: null, signOut, inviteRole: null, message: '', guestMode: true, enterGuestMode, exitGuestMode })}</>
   if (!ready) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><p>Loading your secure workspace…</p></section></main>
   if (!session) return <main className="auth-shell"><section className="auth-card">
     <div className="brand"><span className="brandicon">B</span> brief<span>ready</span></div>
     <div className="eyebrow auth-eyebrow"><BriefcaseBusiness size={14}/> PRIVATE PROJECT WORKSPACE</div>
     <h1>{inviteToken ? 'Accept your invitation' : 'Sign in to BriefReady'}</h1>
     <p>{inviteToken ? 'Enter the invited email address. We will send a secure sign-in link before adding you to the project.' : 'Use your email to receive a secure sign-in link. New addresses create an account automatically.'}</p>
-    {sent&&<div className="auth-success"><Check size={18}/><span>One-time code sent to <b>{email}</b>. Enter it below, or open the same email and use its sign-in link.</span></div>}
-    <form className="auth-code-form" onSubmit={sent?verifyEmailCode:sendSignInLink}>
-      <label>Email address<input type="email" required autoComplete="email" value={email} onChange={event=>setEmail(event.target.value)} placeholder="you@example.com"/></label>
-      <label>One-time code<input type="text" inputMode="numeric" autoComplete="one-time-code" required disabled={!sent} value={otp} onChange={event=>setOtp(event.target.value.replace(/\s/g,''))} placeholder={sent?"Enter the code from your email":"Send the code first"}/></label>
-      <button className="generate" disabled={busy||sent&&!otp.trim()}>{busy?(sent?'Checking…':'Sending code…'):sent?'Verify code':'Email me a one-time code'} {sent?<Check size={15}/>:<Mail size={15}/>}</button>
+    <form onSubmit={sendSignInLink}>
+      <label>Email address<input type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com"/></label>
+      <button className="generate" disabled={busy}>{busy ? 'Sending…' : sent ? 'Send a new sign-in email' : 'Email me a sign-in link'} <Mail size={15}/><ArrowRight size={15}/></button>
     </form>
-    {sent&&<><div className="auth-inbox-actions"><label>Open inbox in<select value={mailPreference} onChange={event=>changeMailPreference(event.target.value as MailProvider)}><option value="auto">Choose from my email address</option>{Object.entries(MAIL_PROVIDERS).map(([key,provider])=><option key={key} value={key}>{provider.label}</option>)}</select></label><a className="secondary small auth-open-inbox" href={mailApp.url} target="_blank" rel="noreferrer">Open {mailApp.label} <ArrowRight size={14}/></a><small>Your choice is remembered on this device. The sign-in link and one-time code arrive in the same email.</small></div><button className="textbtn" type="button" onClick={()=>{setSent(false);setOtp('');setMessage('Enter your email and request a fresh code.')}}>Send a new code</button></>}
-
+    {sent && <div className="auth-success"><Check size={18}/><span>Sign-in email sent to <b>{email}</b>. Use its link or enter the one-time code below.</span></div>}
+    <form className="auth-code-form" onSubmit={verifyEmailCode}>
+      <label>One-time code<input type="text" inputMode="numeric" autoComplete="one-time-code" required value={otp} onChange={event => setOtp(event.target.value.replace(/\s/g, ''))} placeholder="Enter the code from your email"/></label>
+      <button className="generate" disabled={busy || !email.trim() || !otp.trim()}>{busy ? 'Checking…' : 'Verify code'} <Check size={15}/></button>
+    </form>
     {message && <div className="notice" role="status">{message}</div>}
-    {!inviteToken && <div className="guest-entry"><div><b>Just exploring?</b><small>Try Client and Freelancer mode. Guest projects stay in this browser only.</small></div><button className="secondary" type="button" onClick={enterDemo}>Continue as guest <ArrowRight size={15}/></button></div>}
+    {!inviteToken && <div className="guest-entry"><div><b>Just exploring?</b><small>Try the full Client and Freelancer flow. Guest projects stay in this browser only.</small></div><button className="secondary" type="button" onClick={enterGuestMode}>Continue as guest <ArrowRight size={15}/></button></div>}
     <small className="auth-privacy">Each project is visible only to its owner and invited participants. Your sign-in link verifies your email.</small>
   </section></main>
   if (inviteToken && !inviteReady) return <main className="auth-shell"><section className="auth-card"><span className="brandicon">B</span><p>Checking your private invitation…</p></section></main>
-  return <>{children({ session, signOut, inviteRole, message, demoMode: false, enterDemo, exitDemo })}</>
+  return <>{children({ session, signOut, inviteRole, message, guestMode: false, enterGuestMode, exitGuestMode })}</>
 }
 
 export function AccountButton({ signOut }: { signOut: () => Promise<void> }) {
